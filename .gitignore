@@ -1,0 +1,33 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Runtime data
+logs/
+data/
+runtime/
+*.log
+
+# Elasticsearch
+esdata/
+elasticsearch-data/
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Local editor settings
+.vscode/
+.idea/

@@ -1,0 +1,10 @@
+name: threatwatch-lab
+
+networks:
+  honeypot_net:
+    driver: bridge
+    internal: true
+
+  soc_net:
+    driver: bridge
+    internal: true
