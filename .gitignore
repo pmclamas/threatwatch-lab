@@ -31,3 +31,11 @@ elasticsearch-data/
 # Local editor settings
 .vscode/
 .idea/
+
+# Allow only the reviewed, sanitized Cowrie sample and its documentation.
+!/data/
+/data/*
+!/data/samples/
+/data/samples/*
+!/data/samples/cowrie-session.jsonl
+!/data/samples/README.md
