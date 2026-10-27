@@ -39,3 +39,6 @@ elasticsearch-data/
 /data/samples/*
 !/data/samples/cowrie-session.jsonl
 !/data/samples/README.md
+
+# Local SOC credentials
+/docker/.env.soc

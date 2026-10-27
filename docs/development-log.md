@@ -154,3 +154,36 @@ Preliminary network isolation validation passed.
 ### Next steps
 - Export a sanitized sample of test events for the repository.
 - Prepare log ingestion into the SOC component.
+
+## 2026-10-27 — OpenSearch SOC backend validated
+
+### Deployment
+- Deployed OpenSearch 3.9.0 as a single-node cluster.
+- Pinned image:
+  `opensearchproject/opensearch@sha256:3b55f6b6249cfdb92b52ee59adc8a266203ba9ef9f5d82544fad6f1af2f3609e`
+- Compose file: `docker/compose.soc.yaml`.
+- Compose project and cluster name: `threatwatch-soc`.
+- Connected only to the existing internal SOC network.
+- No host ports published.
+- Persistent data stored in a named Docker volume.
+- Configured 1 GiB Java heap, 3 GiB container memory limit,
+  and a limit of two CPU cores.
+- Admin credentials stored in an ignored local file with restricted permissions.
+
+### Validation
+- Unauthenticated HTTPS request rejected with HTTP 401.
+- Authenticated HTTPS requests succeeded.
+- API reported version 3.9.0 and cluster `threatwatch-soc`.
+- Cluster health: green; one node; five active primary shards;
+  zero unassigned shards; no timeout.
+- Cowrie event ingestion has not yet been configured.
+
+### TLS limitation
+- The deployment currently uses bundled demo certificates.
+- The initial API test bypassed certificate verification.
+- Certificate trust and hostname validation remain to be configured
+  for permanent collector integration.
+
+### Next step
+- Configure Fluent Bit to read Cowrie logs through a read-only volume
+  mount and send events to OpenSearch over the SOC network.

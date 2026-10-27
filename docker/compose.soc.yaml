@@ -1,0 +1,50 @@
+name: threatwatch-soc
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch@sha256:3b55f6b6249cfdb92b52ee59adc8a266203ba9ef9f5d82544fad6f1af2f3609e
+    restart: "no"
+
+    environment:
+      cluster.name: threatwatch-soc
+      node.name: twl-opensearch-01
+      discovery.type: single-node
+      bootstrap.memory_lock: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+      OPENSEARCH_INITIAL_ADMIN_PASSWORD: "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:?SOC admin password is required}"
+
+    networks:
+      - soc_net
+
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+
+    mem_limit: 3g
+    memswap_limit: 3g
+    cpus: 2.0
+    pids_limit: 512
+
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+      nofile:
+        soft: 65536
+        hard: 65536
+
+    security_opt:
+      - no-new-privileges:true
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  soc_net:
+    external: true
+    name: threatwatch-lab_soc_net
+
+volumes:
+  opensearch_data:
