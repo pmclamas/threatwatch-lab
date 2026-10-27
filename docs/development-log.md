@@ -115,3 +115,42 @@ to conclusively validate cross-network TCP isolation.
 
 Status:
 Preliminary network isolation validation passed.
+
+## 2026-10-27 — Local Cowrie honeypot validated
+
+### Deployment
+- Deployed Cowrie 3.1.4 with Docker Compose.
+- Pinned image:
+  `cowrie/cowrie@sha256:baf351038db967704dfa39f7ce860e8875c9456cdab72a9d3257c4247211050d`
+- Connected Cowrie only to the existing internal honeypot network.
+- Declared existing networks as external to Compose lifecycle management.
+- No host ports published; local SSH testing uses the container IP on port 2222.
+- Telnet disabled through environment configuration.
+- Named volumes preserve Cowrie configuration and runtime data.
+- Applied resource limits, dropped Linux capabilities, and enabled no-new-privileges.
+
+### Functional validation
+- Established an SSH session from the Docker host.
+- Authenticated with synthetic laboratory credentials.
+- Executed `whoami`, `pwd`, `uname -a`, and `exit` in the simulated shell.
+- Confirmed JSON events for connection, authentication, commands,
+  terminal recording closure, and session closure.
+- Test session: `49d0d48e1d90`.
+- Observed source: `172.18.0.1`; destination: `172.18.0.2:2222`.
+- Addresses describe this test and may change after container recreation.
+
+### Persistence validation
+- Recreated the Cowrie container using `--force-recreate`.
+- Confirmed all 15 original session events remained available.
+- Confirmed the four recorded commands retained their original order.
+- Result: PASS.
+
+### Implementation notes
+- The initial localhost port mapping was requested but not applied by Docker.
+  It was removed; testing proceeded through the container IP.
+- The image does not include `tail`; logs were inspected using its Python runtime.
+- These events represent controlled local testing, not real attacker activity.
+
+### Next steps
+- Export a sanitized sample of test events for the repository.
+- Prepare log ingestion into the SOC component.

@@ -1,10 +1,45 @@
 name: threatwatch-lab
 
+services:
+  cowrie:
+    image: cowrie/cowrie@sha256:baf351038db967704dfa39f7ce860e8875c9456cdab72a9d3257c4247211050d
+    restart: "no"
+
+    environment:
+      COWRIE_TELNET_ENABLED: "no"
+
+    networks:
+      - honeypot_net
+
+    volumes:
+      - cowrie_etc:/cowrie/cowrie-git/etc
+      - cowrie_var:/cowrie/cowrie-git/var
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 128
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   honeypot_net:
-    driver: bridge
-    internal: true
+    external: true
+    name: threatwatch-lab_honeypot_net
 
   soc_net:
-    driver: bridge
-    internal: true
+    external: true
+    name: threatwatch-lab_soc_net
+
+volumes:
+  cowrie_etc:
+  cowrie_var:
