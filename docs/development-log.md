@@ -225,3 +225,28 @@ Preliminary network isolation validation passed.
 - Recreate the collector and check offset persistence and duplicates.
 - Configure index templates and retention.
 - Deploy OpenSearch Dashboards.
+
+## 2026-10-28 — Live ingestion and collector recreation validated
+
+### New-event ingestion
+- Generated a new controlled SSH session after collector deployment.
+- Marker command: `echo TWL-LIVE-20261028-01`.
+- Session: `223e941b1dbd`.
+- Confirmed automatic ingestion into `cowrie-2026.10.28`.
+- Confirmed 15 session events and the command sequence:
+  marker command, whoami, id, exit.
+- Confirmed connection, authentication, recording closure,
+  and session closure events.
+- Verified password and message fields were absent.
+- Queries used certificate and hostname verification.
+
+### Collector recreation
+- Recreated Fluent Bit with `--force-recreate`, preserving its state volume.
+- Repeated the session query after startup.
+- Session remained at 15 indexed events with exactly one marker occurrence.
+- No duplication observed for this session during controlled recreation.
+
+### Validation scope
+- These checks cover controlled local ingestion and collector recreation.
+- Abrupt termination, extended backend outages, and delivery guarantees
+  under failure conditions have not yet been validated.
