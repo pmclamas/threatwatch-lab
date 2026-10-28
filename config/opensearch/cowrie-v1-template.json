@@ -1,0 +1,69 @@
+{
+  "index_patterns": [
+    "cowrie-v1-*"
+  ],
+  "priority": 200,
+  "version": 1,
+  "_meta": {
+    "description": "ThreatWatch Lab Cowrie schema v1; single-node lab"
+  },
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0
+    },
+    "mappings": {
+      "dynamic": true,
+      "properties": {
+        "@timestamp": {
+          "type": "date"
+        },
+        "timestamp": {
+          "type": "date"
+        },
+        "src_ip": {
+          "type": "ip"
+        },
+        "dst_ip": {
+          "type": "ip"
+        },
+        "src_port": {
+          "type": "integer"
+        },
+        "dst_port": {
+          "type": "integer"
+        },
+        "duration_ms": {
+          "type": "long"
+        },
+        "input": {
+          "type": "text",
+          "fields": {
+            "keyword": {
+              "type": "keyword",
+              "ignore_above": 4096
+            }
+          }
+        },
+        "session": {
+          "type": "keyword"
+        },
+        "eventid": {
+          "type": "keyword"
+        },
+        "username": {
+          "type": "keyword"
+        },
+        "sensor": {
+          "type": "keyword"
+        },
+        "uuid": {
+          "type": "keyword"
+        },
+        "protocol": {
+          "type": "keyword"
+        }
+      }
+    }
+  }
+}

@@ -250,3 +250,48 @@ Preliminary network isolation validation passed.
 - These checks cover controlled local ingestion and collector recreation.
 - Abrupt termination, extended backend outages, and delivery guarantees
   under failure conditions have not yet been validated.
+
+## 2026-10-28 — Versioned Cowrie schema and migration validated
+
+### Schema
+- Installed template `twl-cowrie-v1` for `cowrie-v1-*`.
+- Template source: `config/opensearch/cowrie-v1-template.json`.
+- Explicit mappings include date timestamps, IP addresses, numeric ports
+  and duration, keyword identifiers, and searchable command text.
+- Configured one primary shard and zero replicas for this single-node lab.
+- Adjusted the two legacy indices to zero replicas.
+
+### Migration
+- Stopped the collector before copying the historical events.
+- Copied 30 documents into two v1 indices.
+- Verified document IDs and full source content against the originals.
+- Confirmed destination field types.
+- Preserved the original indices.
+- Changed Fluent Bit's Logstash_Prefix to `cowrie-v1`.
+- Restarted the collector with its existing state volume.
+
+### Post-migration ingestion
+- Generated marker: `echo TWL-SCHEMA-V1-20261028-01`.
+- Session: `6d5e4f3a5849`.
+- Confirmed 15 new session events in `cowrie-v1-2026.10.28`.
+- Confirmed expected commands and session lifecycle events.
+- Confirmed password and message fields were excluded.
+- Verified v1 indices were green.
+
+### Validated document counts
+- cowrie-2026.10.27: 15
+- cowrie-2026.10.28: 15
+- cowrie-v1-2026.10.27: 15
+- cowrie-v1-2026.10.28: 30
+
+### Query conventions
+- Use `cowrie-v1-*` for current analysis and dashboards.
+- Use exact-match queries on `session` and `eventid` directly.
+- Use `input.keyword` for exact command matching.
+- Legacy indices remain as migration copies; searching `cowrie-*`
+  includes both legacy and v1 documents and can double-count events.
+- Zero replicas provides no redundancy between nodes.
+
+### Next steps
+- Deploy OpenSearch Dashboards.
+- Configure index retention.
