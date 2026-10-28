@@ -1,0 +1,53 @@
+name: threatwatch-collector
+
+services:
+  fluent-bit:
+    image: cr.fluentbit.io/fluent/fluent-bit@sha256:a5761fa961cb22dd0875883a4d446b1acd99d4935d77358aa9f50ee177e44fe2
+    restart: "no"
+    user: "0:999"
+    command: ["-c", "/fluent-bit/etc/fluent-bit.conf"]
+
+    env_file:
+      - ./.env.fluent-bit
+
+    networks:
+      - soc_net
+
+    volumes:
+      - ./fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+      - ./certs/opensearch-root-ca.pem:/fluent-bit/certs/root-ca.pem:ro
+      - cowrie_var:/cowrie-data:ro
+      - fluent_bit_state:/fluent-bit/state
+
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  soc_net:
+    external: true
+    name: threatwatch-lab_soc_net
+
+volumes:
+  cowrie_var:
+    external: true
+    name: threatwatch-lab_cowrie_var
+
+  fluent_bit_state:

@@ -187,3 +187,41 @@ Preliminary network isolation validation passed.
 ### Next step
 - Configure Fluent Bit to read Cowrie logs through a read-only volume
   mount and send events to OpenSearch over the SOC network.
+
+## 2026-10-28 — Cowrie ingestion pipeline validated
+
+### Collector
+- Deployed Fluent Bit 4.2.3 with a pinned image:
+  `cr.fluentbit.io/fluent/fluent-bit@sha256:a5761fa961cb22dd0875883a4d446b1acd99d4935d77358aa9f50ee177e44fe2`
+- Compose file: `docker/compose.collector.yaml`.
+- Collector connected only to the internal SOC network.
+- Cowrie runtime volume mounted read-only.
+- Separate persistent volume stores file offsets and buffered events.
+- Parsed the original Cowrie timestamps.
+- Removed password and message fields before forwarding.
+- Used dedicated ingestion credentials with index permissions scoped
+  to `cowrie-*`; verified that security role administration is denied.
+
+### TLS
+- Added the internal OpenSearch alias `node-0.example.com`.
+- Configured CA trust and hostname verification in Fluent Bit.
+- Verified the server certificate chain and hostname.
+- Bundled demo certificates remain a local-lab limitation.
+
+### End-to-end validation
+- Index: `cowrie-2026.10.27`.
+- Original session: `49d0d48e1d90`.
+- All 15 session events indexed.
+- Command sequence preserved: whoami, pwd, uname -a, exit.
+- Connection, successful authentication, recording closure,
+  and session closure events confirmed.
+- Password and message fields absent from the indexed test session.
+- Original event date retained in @timestamp.
+- Validation query used verified HTTPS.
+- Index health observed as yellow; replica allocation remains to review.
+
+### Remaining validation
+- Generate a new SSH session and verify live ingestion.
+- Recreate the collector and check offset persistence and duplicates.
+- Configure index templates and retention.
+- Deploy OpenSearch Dashboards.

@@ -42,3 +42,9 @@ elasticsearch-data/
 
 # Local SOC credentials
 /docker/.env.soc
+
+# Local collector credentials
+/docker/.env.fluent-bit
+
+# Public CA certificate for the local OpenSearch lab
+!/docker/certs/opensearch-root-ca.pem
