@@ -48,3 +48,7 @@ elasticsearch-data/
 
 # Public CA certificate for the local OpenSearch lab
 !/docker/certs/opensearch-root-ca.pem
+
+# Local security backups and Dashboards credentials
+/docker/security-backups/
+/docker/.env.dashboards

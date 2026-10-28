@@ -1,0 +1,44 @@
+name: threatwatch-dashboards
+
+services:
+  dashboards:
+    image: opensearchproject/opensearch-dashboards@sha256:256d4cea5928868ac09bca642a0ac8285a2b7e4b7fdd45c4ec06e75a5cf3184c
+    restart: "no"
+
+    env_file:
+      - ./.env.dashboards
+
+    environment:
+      NODE_OPTIONS: "--max-old-space-size=768"
+
+    networks:
+      - soc_net
+
+    volumes:
+      - ./dashboards/opensearch_dashboards.yml:/usr/share/opensearch-dashboards/config/opensearch_dashboards.yml:ro
+      - ./certs/opensearch-root-ca.pem:/usr/share/opensearch-dashboards/config/certs/root-ca.pem:ro
+      - dashboards_data:/usr/share/opensearch-dashboards/data
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - no-new-privileges:true
+
+    mem_limit: 1536m
+    cpus: 1.0
+    pids_limit: 256
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  soc_net:
+    external: true
+    name: threatwatch-lab_soc_net
+
+volumes:
+  dashboards_data:

@@ -295,3 +295,38 @@ Preliminary network isolation validation passed.
 ### Next steps
 - Deploy OpenSearch Dashboards.
 - Configure index retention.
+
+## 2026-10-28 — OpenSearch Dashboards validated
+
+### Deployment
+- Deployed OpenSearch Dashboards 3.9.0 with pinned image:
+  `opensearchproject/opensearch-dashboards@sha256:256d4cea5928868ac09bca642a0ac8285a2b7e4b7fdd45c4ec06e75a5cf3184c`
+- Connected only to the internal SOC network, without published host ports.
+- Configured a 1536 MiB container limit and 768 MiB Node.js old-space limit.
+- Backend connection uses full certificate and hostname verification.
+- Browser access currently uses HTTP over the local Docker bridge.
+
+### Service credentials
+- Replaced the default kibanaserver password with a generated password.
+- Applied only the internalusers configuration with securityadmin.sh.
+- Verified that admin, twl_ingest, and kibanaserver still authenticate
+  with their expected roles.
+- Confirmed the default kibanaserver password is rejected.
+- Credentials and security configuration copies remain excluded from Git.
+
+### Security tooling issue
+- securityadmin.sh rejected the documented -nrhn option.
+- Its backup operation failed while deserializing configuration.
+- Retrieved the active internalusers document using the admin certificate.
+- Decoded its Base64 JSON representation and preserved all accounts.
+- Verified only the kibanaserver hash changed before applying the file.
+- Full security configuration backup and restore remain unvalidated.
+
+### UI validation
+- Created index pattern `cowrie-v1-*` with @timestamp as time field.
+- Discover displayed 45 events across the test period.
+- Filtering session `6d5e4f3a5849` returned 15 events.
+- Saved objects currently reside in OpenSearch; export to Git is pending.
+
+### Next step
+- Build and export the first Cowrie overview dashboard.
