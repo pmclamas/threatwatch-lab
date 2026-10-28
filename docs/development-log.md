@@ -330,3 +330,16 @@ Preliminary network isolation validation passed.
 
 ### Next step
 - Build and export the first Cowrie overview dashboard.
+
+## 2026-10-28 — Cowrie Overview dashboard exported
+
+- Created four metrics, two charts, a command table, and a saved event search.
+- Validated the baseline: 45 events, 3 sessions, 3 successful logins,
+  and 12 recorded commands.
+- Session filtering produced 15 events, 1 session, 1 successful login,
+  and 4 commands; clearing the filter restored the baseline.
+- Exported the dashboard with related objects.
+- Validated 10 objects and complete declared references.
+- Confirmed current local service passwords were absent from the export.
+- Added import instructions and validation scope in dashboards/README.md.
+- Import/restoration testing remains pending.
