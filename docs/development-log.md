@@ -355,3 +355,24 @@ Preliminary network isolation validation passed.
 - Cleared the session filter after validation.
 - Test validates saved object recovery against existing indexed events.
 - Indexed event backup and restoration remain untested.
+
+## 2026-10-29 — Retention and snapshot recovery validated
+
+- Validated automatic ISM deletion using an empty disposable index.
+- Confirmed all 45 Cowrie v1 events remained intact.
+- Added persistent snapshot storage and configured path.repo.
+- Set replicas to zero on the existing ISM configuration and history
+  indices using the admin TLS certificate; cluster returned to green.
+- Future ISM history index replica configuration remains pending.
+- Registered and verified repository twl-local-snapshots.
+- Created snapshot cowrie-v1-baseline-20261029: 2 successful shards,
+  no failures, global state excluded.
+- Restored both indices under twl-restore-check-* names.
+- Validated 45 restored documents, including 15 for the selected session.
+- Original indices retained their 45 documents.
+- Applied twl-cowrie-retention-30d to both existing Cowrie v1 indices.
+- Policy includes automatic attachment to new cowrie-v1-* indices.
+- Retention uses index creation age, not individual event timestamps.
+- Snapshot storage is local to the same host, not an off-host backup.
+- Thirty-day expiry and automatic attachment to a new Cowrie index
+  have not yet been observed.

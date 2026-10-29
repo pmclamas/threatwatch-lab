@@ -10,6 +10,7 @@ services:
       node.name: twl-opensearch-01
       discovery.type: single-node
       bootstrap.memory_lock: "true"
+      path.repo: "/mnt/snapshots"
       OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
       OPENSEARCH_INITIAL_ADMIN_PASSWORD: "${OPENSEARCH_INITIAL_ADMIN_PASSWORD:?SOC admin password is required}"
 
@@ -20,6 +21,7 @@ services:
 
     volumes:
       - opensearch_data:/usr/share/opensearch/data
+      - opensearch_snapshots:/mnt/snapshots
 
     mem_limit: 3g
     memswap_limit: 3g
@@ -50,3 +52,4 @@ networks:
 
 volumes:
   opensearch_data:
+  opensearch_snapshots:
