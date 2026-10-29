@@ -48,4 +48,8 @@ These are laboratory events, not observed real-world attacks.
 - Dashboard panels and session filtering validated in the source instance.
 - Export contains 10 objects with all declared references present.
 - Current local service passwords were checked and are absent.
-- Import and restoration have not yet been tested.
+- Saved object import validated on 2026-10-29 in admin's Private tenant.
+- All 10 objects imported; dashboard panels loaded without errors.
+- Baseline and session-filtered counts matched the validation table.
+- This validates saved object recovery using existing event data;
+  indexed event backup and restoration remain untested.

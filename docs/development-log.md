@@ -343,3 +343,15 @@ Preliminary network isolation validation passed.
 - Confirmed current local service passwords were absent from the export.
 - Added import instructions and validation scope in dashboards/README.md.
 - Import/restoration testing remains pending.
+
+## 2026-10-29 — Dashboard import validated
+
+- Imported the 10 exported saved objects into admin's Private tenant.
+- Dashboard panels loaded without errors.
+- Confirmed baseline counts: 45 events, 3 sessions, 3 successful logins,
+  and 12 recorded commands.
+- Filtering session 6d5e4f3a5849 returned 15 events, 1 session,
+  1 successful login, and 4 commands.
+- Cleared the session filter after validation.
+- Test validates saved object recovery against existing indexed events.
+- Indexed event backup and restoration remain untested.
