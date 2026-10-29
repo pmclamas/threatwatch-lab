@@ -150,9 +150,10 @@ creation or association requests are not an update procedure.
 - Automatic deletion validated with a separate one-minute test policy.
 - Production policy association confirmed on both existing v1 indices.
 - Thirty-day expiry has not yet been observed.
-- Automatic attachment to a newly created Cowrie index remains untested.
+- Automatic policy attachment validated using a new empty cowrie-v1-* index.
 - Snapshot scheduling and off-host copies are not configured.
 - Full cluster and security configuration recovery remain untested.
 - Existing ISM configuration/history indices use zero replicas for this
   single-node lab; future history index replica settings remain pending.
-- Disposable restored indices and the test policy remain pending cleanup.
+- Removed the disposable restored indices, attachment-test index,
+  and one-minute test policy after validation.

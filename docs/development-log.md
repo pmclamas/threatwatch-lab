@@ -376,3 +376,15 @@ Preliminary network isolation validation passed.
 - Snapshot storage is local to the same host, not an off-host backup.
 - Thirty-day expiry and automatic attachment to a new Cowrie index
   have not yet been observed.
+
+## 2026-10-29 — Retention validation completed
+
+- Created an empty cowrie-v1-retention-check-20261029 index.
+- Confirmed automatic attachment of twl-cowrie-retention-30d,
+  with enabled=true, without manual association.
+- Deleted the attachment-test index and both restored test indices.
+- Deleted the disposable one-minute ISM policy.
+- Final checks: 45 original Cowrie v1 events, green cluster,
+  zero unassigned shards, baseline snapshot still in SUCCESS state.
+- Thirty-day expiry remains unobserved; automatic deletion was tested
+  separately using the disposable one-minute policy.
