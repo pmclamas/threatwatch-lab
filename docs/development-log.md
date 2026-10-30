@@ -400,3 +400,14 @@ Preliminary network isolation validation passed.
 - Saved a portable definition, deployment instructions and validation evidence.
 - Portable definition starts disabled; the validated live monitor remains enabled.
 - No external notification actions configured.
+
+## 2026-10-30 — Collector downtime recovery validated
+
+- Stopped Fluent Bit gracefully while Cowrie and OpenSearch remained running.
+- Generated session b2ab228bd726 during collector downtime.
+- Confirmed its marker was absent from OpenSearch before collector restart.
+- After restart, confirmed one indexed marker and all 14 session events.
+- Source and indexed event-type counts matched.
+- Global document count increased from 121 to 135.
+- No loss or duplication observed by these counts in this test.
+- Added procedure, evidence and validation limits in docs/ingestion-recovery.md.
