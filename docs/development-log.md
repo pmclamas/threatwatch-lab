@@ -388,3 +388,15 @@ Preliminary network isolation validation passed.
   zero unassigned shards, baseline snapshot still in SUCCESS state.
 - Thirty-day expiry remains unobserved; automatic deletion was tested
   separately using the disposable one-minute policy.
+
+## 2026-10-30 — First detection validated
+
+- Implemented TWL-DET-001 for exact Cowrie discovery command matches.
+- Validated historical results and new positive/negative sessions.
+- Validated negative and positive monitor dry runs.
+- Confirmed manual alert creation, acknowledgement and completion.
+- Enabled the one-minute schedule with a five-minute event-time lookback.
+- Confirmed scheduled alert creation and completion without manual execution.
+- Saved a portable definition, deployment instructions and validation evidence.
+- Portable definition starts disabled; the validated live monitor remains enabled.
+- No external notification actions configured.
