@@ -422,3 +422,16 @@ Preliminary network isolation validation passed.
 - Apply that file as the body of PUT _cluster/settings during fresh setup.
 - Setting is intended for this single-node laboratory.
 - Verification on the next automatically created history index remains pending.
+
+## 2026-10-31 — Fresh-installation procedure drafted
+
+- Added an end-to-end installation draft with explicit acceptance checks.
+- Added a fresh-install helper for the reserved Dashboards service password.
+- Added an ingestion bootstrap helper with a separate check-only mode.
+- Syntax checks passed for both helpers.
+- Check-only execution passed against the established lab:
+  three accounts authenticated, ingestion security administration denied,
+  and default kibanaserver password rejected.
+- No account mutations were performed during this documentation work.
+- Fresh-install mutation paths, synthetic Cowrie credential setup and
+  complete isolated installation remain unvalidated.
