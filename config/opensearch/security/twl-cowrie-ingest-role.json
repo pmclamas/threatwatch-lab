@@ -1,0 +1,10 @@
+{
+  "cluster_permissions": ["cluster_composite_ops"],
+  "index_permissions": [
+    {
+      "index_patterns": ["cowrie-*"],
+      "allowed_actions": ["write", "create_index"]
+    }
+  ],
+  "tenant_permissions": []
+}
