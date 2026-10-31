@@ -180,7 +180,7 @@ Do not use `docker compose down -v` when data must be preserved.
 - Complete and verify fresh-installation instructions.
 - Consolidate architecture evidence and an interview demonstration.
 - Review access controls and remaining operational settings.
-- Address replica settings for future ISM history indices.
+- Verify zero replicas on the next automatically created ISM history index.
 - Document justified MITRE ATT&CK mappings for relevant detections.
 - Review whether additional detection scenarios are needed for v1.
 - Select a license before public release.

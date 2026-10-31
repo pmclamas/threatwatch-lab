@@ -411,3 +411,14 @@ Preliminary network isolation validation passed.
 - Global document count increased from 121 to 135.
 - No loss or duplication observed by these counts in this test.
 - Added procedure, evidence and validation limits in docs/ingestion-recovery.md.
+
+## 2026-10-30 — Future ISM history replica configuration
+
+- Applied persistent cluster setting:
+  plugins.index_state_management.history.number_of_replicas = 0
+- Confirmed the stored persistent value through the cluster settings API.
+- Saved the request body in:
+  docker/opensearch/settings/single-node-ism-history.json
+- Apply that file as the body of PUT _cluster/settings during fresh setup.
+- Setting is intended for this single-node laboratory.
+- Verification on the next automatically created history index remains pending.

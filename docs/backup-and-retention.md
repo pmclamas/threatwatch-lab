@@ -153,7 +153,9 @@ creation or association requests are not an update procedure.
 - Automatic policy attachment validated using a new empty cowrie-v1-* index.
 - Snapshot scheduling and off-host copies are not configured.
 - Full cluster and security configuration recovery remain untested.
-- Existing ISM configuration/history indices use zero replicas for this
-  single-node lab; future history index replica settings remain pending.
+- Existing ISM configuration/history indices use zero replicas.
+- Future ISM history indices are configured for zero replicas through
+  a persistent cluster setting; creation with this setting remains
+  to be observed.
 - Removed the disposable restored indices, attachment-test index,
   and one-minute test policy after validation.

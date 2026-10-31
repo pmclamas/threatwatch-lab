@@ -1,0 +1,5 @@
+{
+  "persistent": {
+    "plugins.index_state_management.history.number_of_replicas": 0
+  }
+}
