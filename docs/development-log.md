@@ -435,3 +435,26 @@ Preliminary network isolation validation passed.
 - No account mutations were performed during this documentation work.
 - Fresh-install mutation paths, synthetic Cowrie credential setup and
   complete isolated installation remain unvalidated.
+
+
+## 2026-11-03 — Bootstrap safeguards and installation documentation corrected
+
+- Replaced Dashboards bootstrap assertions with explicit checks that remain
+  active under Python optimization, including pre/post-application queries.
+- Ingestion bootstrap now requires the user, role and role mapping to be
+  absent before the first PUT; lookup failures stop the operation.
+- Isolated standard-library tests simulated Docker, HTTP and local files.
+  Seven tests passed in each previously completed execution: normal Python,
+  `python3 -O`, and `PYTHONOPTIMIZE=2`. These results do not establish real
+  service integration; no code tests were repeated for this documentation change.
+- Separated the reusable snapshot/restore procedure from the original
+  45-event recovery evidence. New installations select their own indices,
+  snapshot and restored names, and compare their own recorded counts.
+- Documented a loopback-only SSH tunnel from the physical host to the
+  Dashboards container through the VM, with current addresses checked first
+  and the browser running on the physical host. No Docker ports are published.
+- Corrected the dashboard recovery status and documented bootstrap
+  concurrency and partial-failure limitations.
+- Real bootstrap integration, VM tunnel verification and complete isolated
+  fresh-install acceptance remain pending. No services were contacted during
+  these documentation corrections.

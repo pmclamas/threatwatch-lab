@@ -24,6 +24,11 @@ TOOLS = "/usr/share/opensearch/plugins/opensearch-security/tools"
 REMOTE_FILE = "/tmp/twl-bootstrap-internalusers.json"
 
 
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
 def run(command, payload=None):
     result = subprocess.run(
         command, input=payload, text=True, capture_output=True
@@ -78,20 +83,26 @@ for line in (ROOT / "docker/.env.dashboards").read_text().splitlines():
     if sep:
         credentials[key] = value
 
-assert credentials.get("OPENSEARCH_USERNAME") == "kibanaserver"
+require(credentials.get("OPENSEARCH_USERNAME") == "kibanaserver",
+        "Expected Dashboards service user kibanaserver")
 password = credentials.get("OPENSEARCH_PASSWORD", "")
-assert len(password) >= 20, "Expected a generated service password"
-assert password != "kibanaserver"
+require(len(password) >= 20, "Expected a generated service password")
+require(password != "kibanaserver", "Default service password refused")
 
 original = live_users()
-assert original.get("_meta", {}).get("type") == "internalusers"
-assert original["_meta"].get("config_version") == 2
-assert "twl_ingest" not in original, (
-    "Existing ingestion account detected; fresh-install bootstrap refused"
-)
-assert original["admin"].get("hash")
-assert original["kibanaserver"].get("hash")
-assert original["kibanaserver"].get("reserved") is True
+meta = original.get("_meta", {})
+require(isinstance(meta, dict) and meta.get("type") == "internalusers",
+        "Unexpected internalusers configuration type; no changes applied")
+require(meta.get("config_version") == 2,
+        "Unsupported internalusers configuration version; no changes applied")
+require("twl_ingest" not in original,
+        "Existing ingestion account detected; fresh-install bootstrap refused")
+for username in ("admin", "kibanaserver"):
+    account = original.get(username)
+    require(isinstance(account, dict) and bool(account.get("hash")),
+            f"Missing or invalid {username} account; no changes applied")
+require(original["kibanaserver"].get("reserved") is True,
+        "Expected reserved kibanaserver account; no changes applied")
 
 hash_output = run([
     "sudo", "docker", "exec",
@@ -99,13 +110,13 @@ hash_output = run([
     CONTAINER, f"{TOOLS}/hash.sh", "-p", password,
 ])
 hashes = re.findall(r"\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}", hash_output)
-assert len(hashes) == 1, "Unexpected hash tool output"
+require(len(hashes) == 1, "Unexpected hash tool output; no changes applied")
 
 updated = copy.deepcopy(original)
 updated["kibanaserver"]["hash"] = hashes[0]
 check = copy.deepcopy(updated)
 check["kibanaserver"]["hash"] = original["kibanaserver"]["hash"]
-assert check == original, "Unexpected account changes"
+require(check == original, "Unexpected account changes; no changes applied")
 
 backup_dir = ROOT / "docker/security-backups"
 backup_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -113,9 +124,8 @@ stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
 backup = backup_dir / f"internalusers-before-bootstrap-{stamp}.json"
 private_json(backup, original)
 
-assert live_users() == original, (
-    "Live users changed during preparation; no configuration applied"
-)
+require(live_users() == original,
+        "Live users changed during preparation; no configuration applied")
 
 payload = json.dumps(updated, indent=2) + "\n"
 run([
@@ -141,7 +151,7 @@ finally:
         capture_output=True,
     )
 
-assert live_users() == updated, "Post-application configuration mismatch"
+require(live_users() == updated, "Post-application configuration mismatch")
 print("PASS: only the kibanaserver password hash changed")
 print(f"Private backup: {backup}")
 print("Account-password authentication must still be validated.")

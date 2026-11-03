@@ -51,5 +51,9 @@ These are laboratory events, not observed real-world attacks.
 - Saved object import validated on 2026-10-29 in admin's Private tenant.
 - All 10 objects imported; dashboard panels loaded without errors.
 - Baseline and session-filtered counts matched the validation table.
-- This validates saved object recovery using existing event data;
-  indexed event backup and restoration remain untested.
+- Saved object recovery was validated using existing event data.
+- Indexed event snapshot and restoration were also validated in the original
+  laboratory: 45 restored events, with source indices preserved. See
+  [recovery evidence and reusable procedure](../docs/backup-and-retention.md).
+- Dashboard import and event recovery on a fresh installation remain pending;
+  the historical counts are not acceptance values for that installation.

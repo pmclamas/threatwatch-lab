@@ -51,43 +51,117 @@ Verify access:
 POST _snapshot/twl-local-snapshots/_verify
 ```
 
-## Create a snapshot
+## Reusable snapshot and restore procedure
 
-Use a new snapshot name for each backup. This example records the
-validated demonstration baseline:
+Run the following requests in Dashboards Dev Tools on the installation
+being tested. Tokens in uppercase are placeholders: replace them before
+submitting requests. Do not use the historical dates or session below as
+inputs for a new installation.
+
+### Select existing indices and record counts
+
+List the current Cowrie v1 indices:
 
 ```http
-PUT _snapshot/twl-local-snapshots/cowrie-v1-baseline-20261029?wait_for_completion=true
+GET _cat/indices/cowrie-v1-*?format=json&h=index,status
+```
+
+Choose the existing open indices containing the validation session. Record
+an explicit comma-separated list as SELECTED_INDICES; do not include
+restored test indices. If no indices exist, complete ingestion first.
+Record each selected index's count and the combined count:
+
+```http
+GET SELECTED_INDEX/_count
+GET SELECTED_INDICES/_count
+```
+
+For a reproducible comparison, use indices that will receive no further
+writes during the test, or arrange a controlled pause in event generation
+and wait for ingestion to finish. Keep the source indices unchanged until
+the snapshot, restore and count comparisons are complete. If writes occur,
+record that limitation rather than claiming equal counts validate recovery.
+
+Optionally record a session ID from this installation and its count with
+a `term` query on `session`; use that same query on the restored indices.
+
+### Create a new snapshot
+
+Inspect existing snapshot names:
+
+```http
+GET _snapshot/twl-local-snapshots/_all
+```
+
+Choose a new lowercase name, for example `install-check-` followed by the
+current date and a unique run suffix. Replace NEW_SNAPSHOT_NAME below with
+that name and SELECTED_INDICES with the explicit list recorded above.
+
+```http
+PUT _snapshot/twl-local-snapshots/NEW_SNAPSHOT_NAME?wait_for_completion=true
 {
-  "indices": "cowrie-v1-2026.10.27,cowrie-v1-2026.10.28",
+  "indices": "SELECTED_INDICES",
   "ignore_unavailable": false,
   "include_global_state": false,
   "partial": false
 }
 ```
 
-Require `state: SUCCESS` and zero failed shards.
+Require `state: SUCCESS` and zero failed shards. Record the snapshot name
+and the exact indices included.
 
-## Restore without replacing the source indices
+### Restore without replacing source indices
 
-The following target names must not already exist as open indices.
-Review existing targets before repeating this operation.
+Choose a new lowercase prefix outside `cowrie-v1-*`, such as
+`twl-restore-check-` followed by a unique run suffix and a trailing hyphen.
+Replace NEW_RESTORE_PREFIX below with that prefix. Inspect existing indices
+and ensure every derived target name is absent; choose another prefix if
+there is a collision. Do not delete or close source indices to make room.
 
 ```http
-POST _snapshot/twl-local-snapshots/cowrie-v1-baseline-20261029/_restore?wait_for_completion=true
+GET _cat/indices?format=json&h=index,status
+```
+
+```http
+POST _snapshot/twl-local-snapshots/NEW_SNAPSHOT_NAME/_restore?wait_for_completion=true
 {
-  "indices": "cowrie-v1-2026.10.27,cowrie-v1-2026.10.28",
+  "indices": "SELECTED_INDICES",
   "include_global_state": false,
   "include_aliases": false,
   "rename_pattern": "^cowrie-v1-(.+)$",
-  "rename_replacement": "twl-restore-check-$1"
+  "rename_replacement": "NEW_RESTORE_PREFIX$1"
 }
 ```
 
-These restored names are outside both the dashboard index pattern
+Require zero failed recovery shards and successful recovery of all selected
+indices. These restored names are outside both the dashboard index pattern
 and the Cowrie retention policy pattern.
 
+### Compare this installation's counts
+
+Map each source name `cowrie-v1-SUFFIX` to `NEW_RESTORE_PREFIXSUFFIX`.
+Replace RESTORED_INDEX and RESTORED_INDICES with the resulting exact names:
+
+```http
+GET RESTORED_INDEX/_count
+GET RESTORED_INDICES/_count
+GET SELECTED_INDICES/_count
+```
+
+Compare each restored index and the combined total with the source counts
+recorded before the snapshot. Verify that the source counts remain unchanged.
+If a session check was recorded, compare its source and restored counts too.
+Record the actual counts and any mismatch; neither 45 documents nor any
+historical session ID is an acceptance requirement for a new installation.
+Matching counts support this recovery test but do not prove document-by-document
+identity or recovery of cluster/security configuration.
+
 ## Validated recovery baseline — 2026-10-29
+
+Historical evidence from the original laboratory only; these are not inputs
+for the reusable procedure above. The snapshot was named
+`cowrie-v1-baseline-20261029` and selected `cowrie-v1-2026.10.27` and
+`cowrie-v1-2026.10.28`. Clean-installation recovery remains pending.
 
 - Snapshot: 2 successful shards, zero failures.
 - Restored index for 2026-10-27: 15 documents.
@@ -126,10 +200,11 @@ PUT _plugins/_ism/policies/twl-cowrie-retention-30d
 ```
 
 The policy's `ism_template` targets newly created `cowrie-v1-*` indices.
-Associate existing indices explicitly:
+If existing indices need association, use the explicit SELECTED_INDICES
+list from the installation under test:
 
 ```http
-POST _plugins/_ism/add/cowrie-v1-2026.10.27,cowrie-v1-2026.10.28
+POST _plugins/_ism/add/SELECTED_INDICES
 {
   "policy_id": "twl-cowrie-retention-30d"
 }

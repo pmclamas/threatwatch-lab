@@ -13,7 +13,9 @@ the acceptance checks at the end have been completed.
 
 ## Scope and prerequisites
 
-Target environment: a Linux Docker host with local browser and SSH access.
+Target environment: a Linux Docker host with local browser access, or an
+Ubuntu Server VM reached through explicitly configured SSH from the physical
+host (see section 11).
 
 Development host: Intel Core i5-1235U, 16 GB RAM and Ubuntu.
 This describes the tested host, not a measured minimum requirement.
@@ -297,7 +299,10 @@ python3 scripts/bootstrap_ingestion.py --apply-fresh-install
 
 The helper:
 - Verifies admin and kibanaserver authentication first.
-- Requires twl_ingest to be absent.
+- Before the first PUT, requires the user twl_ingest, role twl_cowrie_ingest
+  and its role mapping all to be absent (HTTP 404 for each lookup).
+- Refuses existing resources and stops on lookup errors, including transport
+  failures and HTTP responses other than 404.
 - Applies the versioned role and role mapping.
 - Creates twl_ingest using its locally generated password.
 - Verifies its expected role and absence of all_access.
@@ -311,7 +316,10 @@ arguments. HTTPS certificate and hostname verification remain enabled.
 
 Operations are sequential, not transactional. If one fails, investigate
 the partially applied state before retrying. No automatic rollback is
-provided. The fresh-install path still requires integration validation.
+provided. Preflight checks are not atomic with the subsequent writes; another
+administrator could change resources between a lookup and a PUT. Avoid
+concurrent security configuration changes during bootstrap. The fresh-install
+path still requires integration validation.
 
 For an already configured deployment, use verification mode only:
 
@@ -442,7 +450,9 @@ sudo docker compose -f docker/compose.dashboards.yaml logs --tail=60 dashboards
 
 ## 11. Open Dashboards and install saved objects
 
-Obtain the local address:
+### Browser on the Linux Docker host
+
+Run on the Docker host to obtain the local address:
 
 ```bash
 sudo docker inspect threatwatch-dashboards-dashboards-1 \
@@ -451,6 +461,47 @@ sudo docker inspect threatwatch-dashboards-dashboards-1 \
 
 Open it in a browser on the Linux Docker host. Sign in as admin using
 the locally stored admin password and select the Global tenant.
+
+### Browser on the physical host, services in Ubuntu Server VM
+
+The commands below are installation instructions, not evidence of a tested
+tunnel. SSH access to `twl-validation` must first be explicitly configured.
+Do not assume the VM's previously recorded IP remains current.
+
+In the VM console, identify its current network addresses:
+
+```bash
+hostname -I
+```
+
+Select the VM address reachable from the physical host. In a terminal in
+the VM, obtain the current Dashboards container IP (without a URL prefix):
+
+```bash
+sudo docker inspect threatwatch-dashboards-dashboards-1 \
+  --format '{{with index .NetworkSettings.Networks "threatwatch-lab_soc_net"}}{{.IPAddress}}{{end}}'
+```
+
+On the physical host (`Ubuntu-Latitude-3440`), replace VM_USER, CURRENT_VM_IP
+and DASHBOARDS_CONTAINER_IP with the configured SSH username and the values
+just obtained. Run and keep this terminal open:
+
+```bash
+ssh -N -o ExitOnForwardFailure=yes \
+  -L 127.0.0.1:5601:DASHBOARDS_CONTAINER_IP:5601 \
+  VM_USER@CURRENT_VM_IP
+```
+
+The SSH connection ends at the VM; the VM connects to its own container IP.
+The listening port on the physical host is bound only to `127.0.0.1`.
+Open `http://127.0.0.1:5601` in the browser **on the physical host**, then
+sign in as admin and select the Global tenant. If local port 5601 is occupied,
+choose another local port in `-L` and use it in the browser URL. Close the
+tunnel with Ctrl+C. Recheck both addresses after VM/container recreation.
+Docker services retain their internal networks and no published ports;
+this procedure requires no Compose changes.
+
+### Import saved objects and create the monitor
 
 Import dashboards/exports/threatwatch-cowrie-overview.ndjson through
 Management > Dashboards Management > Saved objects.
@@ -575,7 +626,9 @@ Before marking a clean installation as validated, record:
 - Scheduled alert creation and completion.
 - A new snapshot and a restore test using separate target index names.
 
-Use docs/backup-and-retention.md for snapshot and recovery procedures.
+Use the [reusable snapshot and restore procedure](backup-and-retention.md#reusable-snapshot-and-restore-procedure).
+Select existing indices, a new snapshot name and unused restored names;
+compare counts from this installation rather than the historical 45-event baseline.
 The snapshot created on the original development host is not included
 in a repository clone.
 

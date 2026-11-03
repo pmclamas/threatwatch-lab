@@ -98,11 +98,16 @@ verify_account(
 )
 
 if args.apply_fresh_install:
-    status, _ = request(
-        "GET", "/_plugins/_security/api/internalusers/twl_ingest"
-    )
-    require(status == 404,
-            "Fresh-install creation refused: user exists or lookup failed")
+    for endpoint in (
+        "/_plugins/_security/api/internalusers/twl_ingest",
+        "/_plugins/_security/api/roles/twl_cowrie_ingest",
+        "/_plugins/_security/api/rolesmapping/twl_cowrie_ingest",
+    ):
+        status, _ = request("GET", endpoint)
+        require(status != 200,
+                f"Fresh-install creation refused: resource exists at {endpoint}")
+        require(status == 404,
+                f"Fresh-install lookup failed: HTTP {status} at {endpoint}")
 
     security = ROOT / "config/opensearch/security"
     operations = [
