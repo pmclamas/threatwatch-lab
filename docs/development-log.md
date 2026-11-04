@@ -458,3 +458,52 @@ Preliminary network isolation validation passed.
 - Real bootstrap integration, VM tunnel verification and complete isolated
   fresh-install acceptance remain pending. No services were contacted during
   these documentation corrections.
+
+
+## 2026-11-04 — Separate installation VM: user-reported validation
+
+### Evidence source and scope
+- Environment: `twl-validation`, separate from the original laboratory on
+  `Ubuntu-Latitude-3440`; repository commit used: `b1837ec`.
+- The following evidence was reported by the user on 2026-11-04. It was not
+  independently re-executed during this documentation update; no services
+  were contacted, credentials read or bootstraps executed.
+- Earlier original-lab tests remain historical evidence for that environment
+  and do not establish acceptance of this VM installation.
+
+### Bootstrap, configuration and access
+- Both bootstrap helpers completed successfully with `--apply-fresh-install`.
+- Authentication of `admin`, `kibanaserver` and `twl_ingest` validated over HTTPS.
+- The ingestion account was denied access to role administration.
+- The default `kibanaserver` password was rejected.
+- Cowrie template and retention policy applied, together with the persistent
+  zero-replica setting for future ISM history indices.
+- Local CA certificate confirmed identical to OpenSearch's CA certificate.
+- All four services started: OpenSearch, Cowrie, Fluent Bit and Dashboards.
+- SSH tunnel bound only to `127.0.0.1` and Dashboards login validated.
+
+### Indexed session and retention association
+- Session: `6c489aa826b2`; marker: `TWL-VM-VALIDATION-20261104-01`.
+- Index: `cowrie-v1-2026.11.04`.
+- Indexed counts: 16 events, one login and five commands; exactly one
+  document contained the marker.
+- A search for fields `password` or `message` in this session returned
+  zero results.
+- Field types confirmed; index has one shard and zero replicas.
+- `twl-cowrie-retention-30d` associated automatically, enabled in state
+  `retain`, without failures.
+
+### Dashboard
+- Imported ten dashboard objects into the Private tenant.
+- Filtering by the validation session showed 16 events, one session,
+  one login and five commands, with no panel errors.
+
+### Pending checks and limits
+- Monitor validation and scheduled alert creation/completion, snapshot/restore
+  and the remaining installation acceptance criteria are still pending.
+- Comparison of indexed events with source logs has not been validated in
+  the VM; indexed counts alone do not establish source/index equivalence.
+- Deletion after 30 days has not been validated in the VM.
+- The persistent setting was applied, but creation of a new ISM history index
+  with zero replicas has not been validated in the VM.
+- This is partial fresh-installation validation, not complete acceptance.
