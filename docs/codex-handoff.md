@@ -1,12 +1,12 @@
 # Codex handoff
 
-Last updated: 2026-11-04.
+Last updated: 2026-11-06.
 
 ## Code baseline
 - Installation-validation baseline reported by the user on twl-validation:
   commit b1837ec.
 - The 2026-11-03 corrections below are historical development evidence;
-  the VM results reported on 2026-11-04 are recorded separately below.
+  the VM results reported on 2026-11-04 and 2026-11-06 are recorded separately below.
 - Repository: pmclamas/threatwatch-lab, private.
 - Physical-host checkout: ~/Projects/threatwatch-lab.
 - VM checkout was transferred using a Git bundle.
@@ -89,10 +89,36 @@ Last updated: 2026-11-04.
   Comparison with source logs, deletion after 30 days and creation of a new
   ISM history index with zero replicas have NOT been validated in the VM.
 
+## 2026-11-06 — User-reported VM validation evidence
+- Environment: `twl-validation`, separate from the original laboratory on
+  `Ubuntu-Latitude-3440`. These results were reported by the user, not
+  independently re-executed during this documentation update. No VM or
+  services were contacted and no credentials were read.
+- After correcting the replica setting on `.opendistro-ism-config`, the
+  cluster returned to green with zero unassigned shards.
+- TWL-DET-001, monitor ID `UjbwsKEBFKJs6xJMsRji`, was enabled in the VM.
+  The negative marker was indexed once, with no alert observed. The positive
+  session generated a scheduled alert at 13:13, which automatically changed
+  from Active to Completed.
+- Snapshot `twl-local-snapshots/cowrie-v1-vm-validation-20261106` finished
+  in SUCCESS. Snapshot and restore each had two successful shards and
+  zero failures.
+- Both restored indices matched their originals' counts: 16 and 30 documents.
+  Session `6c489aa826b2` had 16 events and one occurrence of marker
+  `TWL-VM-VALIDATION-20261104-01` in both the original and the restored copy.
+- Test copies were removed; original indices and the snapshot were preserved.
+- These VM results supersede the monitor and snapshot/restore pending status
+  recorded on 2026-11-04; they are separate from original-lab tests.
+  Matching indexed counts do not establish comparison with source logs or
+  document-by-document identity. Source-log comparison and creation of a new
+  ISM history index with zero replicas remain unconfirmed, as does deletion
+  after 30 days. Full installation acceptance remains pending review.
+
 ## Immediate next work
-- Continue installation acceptance in twl-validation: validate the monitor
-  and scheduled alert creation/completion, snapshot/restore and the remaining
-  installation acceptance criteria. Do not mark the full installation validated.
+- Review the installation acceptance criteria still open for twl-validation,
+  using the dated evidence above and section 13 of docs/installation.md.
+  Scheduled alert creation/completion and snapshot/restore were reported
+  successful on 2026-11-06. Do not mark the full installation validated.
 - Source-log comparison, thirty-day deletion and zero replicas on a newly
   created ISM history index remain unverified in the VM.
 - Before operational work, explicitly configure VM access and verify its

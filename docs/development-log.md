@@ -507,3 +507,44 @@ Preliminary network isolation validation passed.
 - The persistent setting was applied, but creation of a new ISM history index
   with zero replicas has not been validated in the VM.
 - This is partial fresh-installation validation, not complete acceptance.
+
+## 2026-11-06 — Separate installation VM: user-reported alerting and recovery validation
+
+### Evidence source and scope
+- Environment: `twl-validation`, separate from the original laboratory on
+  `Ubuntu-Latitude-3440`.
+- The following evidence was reported by the user on 2026-11-06; it was not
+  independently re-executed during this documentation update. No VM or
+  services were contacted and no credentials were read.
+- These results update the VM checks left pending on 2026-11-04. They are
+  separate from the original-lab alerting and 45-event recovery tests.
+
+### Cluster and scheduled alerting
+- After correcting the replica setting on `.opendistro-ism-config`, the
+  cluster returned to green with zero unassigned shards.
+- TWL-DET-001 was enabled in the VM; monitor ID: `UjbwsKEBFKJs6xJMsRji`.
+- The negative marker was indexed once, with no alert observed.
+- The positive session generated a scheduled alert at 13:13. The alert
+  automatically changed from Active to Completed.
+
+### Snapshot, restore and cleanup
+- Snapshot `twl-local-snapshots/cowrie-v1-vm-validation-20261106` finished
+  in SUCCESS.
+- Snapshot and restore each had two successful shards and zero failures.
+- Both restored indices matched their respective originals: 16 and 30
+  documents.
+- Session `6c489aa826b2` had 16 events and one occurrence of marker
+  `TWL-VM-VALIDATION-20261104-01` in both the original and the restored copy.
+- The test copies were removed. Original indices and the snapshot were
+  preserved.
+- Matching indexed counts support this recovery test; they do not establish
+  document-by-document identity or equivalence with source logs.
+
+### Next step and remaining limits
+- Review the installation acceptance criteria still open, using section 13
+  of `docs/installation.md` and the dated VM evidence. Full installation
+  acceptance has not yet been established.
+- Comparison of session `6c489aa826b2` with source logs remains unconfirmed.
+- Creation of a new ISM history index with zero replicas remains unconfirmed;
+  correcting `.opendistro-ism-config` does not validate that separate check.
+- Deletion after 30 days remains unvalidated in the VM.
