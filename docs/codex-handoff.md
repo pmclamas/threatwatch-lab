@@ -59,8 +59,8 @@ Last updated: 2026-11-06.
 - git diff --check completed without errors.
 - At the 2026-11-03 checkpoint, real bootstrap integration and the SSH tunnel
   were still pending; the 2026-11-04 report below supersedes that status.
-  Complete fresh-installation acceptance remains pending. Original-lab results
-  do not validate the VM.
+  Acceptance was still pending at that checkpoint; the closure below now
+  supersedes it. Original-lab results do not validate the VM.
 
 ## 2026-11-04 — User-reported VM validation evidence
 - Environment: twl-validation, using commit b1837ec. These results were
@@ -114,13 +114,47 @@ Last updated: 2026-11-06.
   ISM history index with zero replicas remain unconfirmed, as does deletion
   after 30 days. Full installation acceptance remains pending review.
 
+## Additional reported VM evidence and acceptance review
+- Session `6c489aa826b2`: 16 events in rotated log `cowrie.json.2026-11-04`.
+  Counts for all ten event types match OpenSearch, including five commands.
+  Comparison was by event-type counts, without field-by-field comparison;
+  full document identity and exactly-once delivery are not established.
+- `.opendistro-ism-managed-index-history-2026.11.04-1` was created at
+  `2026-11-04T16:45:28.032Z`, after the persistent configuration, and was
+  observed with one primary shard and zero replicas.
+- These user-reported VM results supersede the source-count and new history
+  replica pending status above. They were not independently re-executed here;
+  no services were contacted or credentials read. Original-lab results remain
+  separate and its pending history-index check is not closed by VM evidence.
+- Git 2.53.0, Python 3.14.4 and OpenSSH 10.2p1 were verified in the VM.
+- All four containers were running and each returned
+  `HostConfig.PortBindings={}`: no published service ports.
+- `bootstrap_ingestion.py --check-only` ran in the VM on 2026-11-04:
+  `admin`, `kibanaserver` and `twl_ingest` authenticated over HTTPS;
+  role administration was denied for `twl_ingest`, and the default
+  `kibanaserver` password was rejected. No password values are recorded.
+- Section 12's UserDB procedure was validated after restarting Cowrie.
+  The `twltest` login and marker `TWL-USERDB-20261106-01` were indexed in
+  session `5629d1145f48`, index `cowrie-v1-2026.11.06`.
+- These additional user-reported results close the remaining gaps. All eight
+  section 13 criteria are satisfied within the tested scope: versions/commit,
+  networks/ports, explicit account check-only verification, service startup
+  and connectivity, ingestion/schema/filtering/retention, dashboard import
+  and investigation, scheduled alert lifecycle, and snapshot/restore.
+  The updated evidence table is in docs/development-log.md.
+- Installation acceptance for `twl-validation` is closed on the reported
+  evidence; earlier pending statuses above are historical. No VM checks were
+  repeated here. This does not extend original-lab results to the VM or imply
+  validation of untested failure scenarios. Some installation-guide status
+  text predates these results; that file was not edited in this update.
+
 ## Immediate next work
-- Review the installation acceptance criteria still open for twl-validation,
-  using the dated evidence above and section 13 of docs/installation.md.
-  Scheduled alert creation/completion and snapshot/restore were reported
-  successful on 2026-11-06. Do not mark the full installation validated.
-- Source-log comparison, thirty-day deletion and zero replicas on a newly
-  created ISM history index remain unverified in the VM.
+- Investigate a controlled session and complete the final v1 documentation,
+  including alignment of installation-guide status text with VM acceptance.
+- Source comparison by event-type counts and zero replicas on a new history
+  index are now confirmed by the VM report. Field-by-field comparison remains
+  untested and is outside that count check. Thirty-day deletion remains
+  unobserved; it is not an explicit section 13 acceptance test.
 - Before operational work, explicitly configure VM access and verify its
   current address and service state. No VM access was used for this update.
 - Do not run fresh-install bootstraps against the original laboratory on
@@ -129,7 +163,7 @@ Last updated: 2026-11-06.
   documentation update.
 
 ## Remaining v1 work
-- Validate and correct the complete fresh-installation procedure.
+- Finalize installation documentation to reflect the accepted VM evidence.
 - Consolidate architecture and interview demonstration evidence.
 - Document justified MITRE ATT&CK mappings.
 - Review secrets/history and choose a license before publication.

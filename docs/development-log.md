@@ -548,3 +548,66 @@ Preliminary network isolation validation passed.
 - Creation of a new ISM history index with zero replicas remains unconfirmed;
   correcting `.opendistro-ism-config` does not validate that separate check.
 - Deletion after 30 days remains unvalidated in the VM.
+
+### Additional user-reported VM evidence and acceptance review
+- Session `6c489aa826b2` has 16 events in rotated source log
+  `cowrie.json.2026-11-04`. Counts for all ten event types match OpenSearch,
+  including five command events. This was a comparison of counts by event
+  type, without field-by-field comparison; it does not prove exactly-once
+  delivery or full document identity.
+- `.opendistro-ism-managed-index-history-2026.11.04-1` was created at
+  `2026-11-04T16:45:28.032Z`, after the persistent configuration, and was
+  observed with one primary shard and zero replicas.
+- These user-reported checks close the source-count and new ISM history
+  replica checks for `twl-validation`, superseding their pending status above.
+  They were not re-executed during this local documentation update and do
+  not change the validation status of the original laboratory.
+
+### Acceptance closure — additional user-reported VM evidence
+- Git 2.53.0, Python 3.14.4 and OpenSSH 10.2p1 were verified in
+  `twl-validation`.
+- All four containers were running and each returned
+  `HostConfig.PortBindings={}`, confirming no published service ports.
+- `bootstrap_ingestion.py --check-only` was executed in the VM on
+  2026-11-04. It confirmed HTTPS authentication for `admin`, `kibanaserver`
+  and `twl_ingest`, denial of role administration for `twl_ingest`, and
+  rejection of the default `kibanaserver` password. No password values are
+  recorded here.
+- Section 12's UserDB procedure was validated after restarting Cowrie.
+  The `twltest` login and marker `TWL-USERDB-20261106-01` were indexed in
+  session `5629d1145f48`, index `cowrie-v1-2026.11.06`.
+- These user-reported results close the remaining acceptance gaps for the
+  separate VM, superseding the earlier pending statuses. They were not
+  re-executed here; no VM or services were contacted or credentials read.
+
+The following updated review covers every criterion in section 13 of
+`docs/installation.md`. Satisfied means supported by recorded VM evidence,
+not independently retested here. Original-lab evidence is not substituted.
+
+| Acceptance criterion | Recorded evidence in twl-validation | Status / remaining verification |
+|---|---|---|
+| Repository commit and host/tool versions | Baseline `b1837ec`; Ubuntu Server 26.04.1 LTS; Docker 29.9.2; Compose v5.6.1; Git 2.53.0; Python 3.14.4; OpenSSH 10.2p1. | Satisfied within the tested scope. |
+| Internal networks and absence of published service ports | Both required internal networks created and inspected; loopback-only SSH tunnel validated; all four running containers returned `HostConfig.PortBindings={}`. | Satisfied within the tested scope. |
+| Account verification using `bootstrap_ingestion.py --check-only` | Explicit VM execution on 2026-11-04: three HTTPS authentications passed, ingestion role administration denied and default service password rejected. | Satisfied within the tested scope. |
+| Startup and connectivity of all four services | All four started; HTTPS access, Cowrie source events, automatic ingestion and Dashboards login/session panels verified. | Satisfied for the reported tests; connectivity is supported by the functional pipeline evidence, not container status alone. |
+| New-session ingestion, mappings, filtering and retention association | Session `6c489aa826b2`: 16 events, five commands, one marker; ten source event-type counts match; field types checked; no `password`/`message`; automatic retention association enabled in `retain`, without failures. | Satisfied within the tested session and count-comparison scope. No field-by-field comparison. |
+| Dashboard import and session investigation | Ten objects in Private tenant; session filter shows 16 events, one session, one login and five commands without panel errors (2026-11-04). | Satisfied. |
+| Scheduled alert creation and completion | Monitor `UjbwsKEBFKJs6xJMsRji` enabled; positive scheduled alert at 13:13 automatically changed from Active to Completed; negative marker indexed once with no alert observed (2026-11-06). | Satisfied for the reported lifecycle. |
+| New snapshot and restore under separate index names | `twl-local-snapshots/cowrie-v1-vm-validation-20261106`: SUCCESS; snapshot and restore each two successful shards, zero failures; separate copies matched 16/30 documents and session 16/one marker; only copies removed. | Satisfied by reported results; exact restored index names are not recorded. Counts do not establish document identity. |
+
+- Section 13's additional replica investigation is supported by the green
+  cluster with zero unassigned shards after the ISM configuration correction,
+  and the new history index's one primary shard and zero replicas above.
+- All eight section 13 criteria are satisfied within the tested scope;
+  installation acceptance for `twl-validation` is closed on the reported
+  evidence. Section 12's UserDB/restart validation is also recorded above.
+- Next v1 steps: investigate a controlled session and complete the final
+  documentation, including alignment of installation-guide status text
+  with the accepted VM evidence.
+- Thirty-day deletion remains unobserved in the VM; it is a retention limit,
+  not an additional explicit section 13 acceptance test. The original lab's
+  one-minute deletion and collector interruption tests remain separate.
+- Some validation-status text in `docs/installation.md` predates the reported
+  successful VM bootstraps and tunnel. That file is unchanged in this update;
+  acceptance is closed for this VM within the tested scope, without extending
+  the results to other environments or untested failure scenarios.
